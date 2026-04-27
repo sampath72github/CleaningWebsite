@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block navbar %}
+<nav class="bg-white border-b border-gray-200 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 flex items-center justify-between h-16">
+    <a href="{% url 'portal:dashboard' %}" class="flex items-center gap-2">
+      <span class="text-brand-700 font-bold text-xl">CleanLife</span>
+      <span class="text-gray-400 text-xs font-medium uppercase tracking-wide">Customer Portal</span>
+    </a>
+    <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+      <a href="{% url 'scheduling:schedule_list' %}" class="hover:text-brand-600 transition-colors">My Schedule</a>
+      <a href="{% url 'billing:invoice_list' %}" class="hover:text-brand-600 transition-colors">Invoices</a>
+      <a href="{% url 'messaging:inbox' %}" class="hover:text-brand-600 transition-colors">Messages</a>
+      <a href="{% url 'account_logout' %}" class="ml-4 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg transition-colors">Sign Out</a>
+    </div>
+    <!-- Mobile menu toggle (simplified) -->
+    <div class="md:hidden">
+      <a href="{% url 'account_logout' %}" class="text-sm text-gray-500">Sign Out</a>
+    </div>
+  </div>
+</nav>
+{% endblock %}

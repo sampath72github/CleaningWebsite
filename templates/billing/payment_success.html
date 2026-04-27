@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+{% block title %}Payment Received — {{ COMPANY_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-20 text-center">
+  <div class="text-5xl mb-6">✅</div>
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">Payment Received!</h1>
+  <p class="text-gray-500 mb-8">
+    Thank you — your payment for invoice <strong>{{ invoice.invoice_number }}</strong> has been processed.
+    We've got you covered for your next cleaning.
+  </p>
+  <a href="{% url 'portal:dashboard' %}" class="bg-brand-600 text-white font-semibold px-8 py-3 rounded-full hover:bg-brand-700 transition-colors">
+    Back to Dashboard
+  </a>
+</div>
+{% endblock %}

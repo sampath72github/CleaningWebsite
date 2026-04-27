@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ COMPANY_NAME }}{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#eff6ff', 100:'#dbeafe', 500:'#3b82f6', 600:'#2563eb', 700:'#1d4ed8', 900:'#1e3a8a' },
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="h-full flex flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+  {% block navbar %}{% endblock %}
+
+  <main class="flex-1">
+    {% if messages %}
+      <div class="max-w-5xl mx-auto px-4 pt-4 space-y-2">
+        {% for message in messages %}
+          <div class="rounded-lg px-4 py-3 text-sm font-medium
+            {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200
+            {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
+            {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-gray-800 text-gray-300 text-sm py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-4">
+      <div>
+        <p class="text-white font-semibold">{{ COMPANY_NAME }}</p>
+        <p>{{ COMPANY_TAGLINE }}</p>
+        <p class="mt-1">{{ COMPANY_ADDRESS }}</p>
+      </div>
+      <div>
+        <p>{{ COMPANY_PHONE }}</p>
+        <p>{{ COMPANY_EMAIL }}</p>
+        <p class="mt-1 text-gray-500">Serving {{ SERVICE_AREA }}</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

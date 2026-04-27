@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ COMPANY_NAME }} — {{ COMPANY_TAGLINE }}{% endblock %}
+
+{% block navbar %}
+<nav class="bg-white/90 backdrop-blur sticky top-0 z-50 border-b border-gray-100">
+  <div class="max-w-6xl mx-auto px-4 flex items-center justify-between h-16">
+    <span class="text-brand-700 font-bold text-xl tracking-tight">CleanLife <span class="text-gray-400 font-normal text-sm">LLC</span></span>
+    <div class="flex items-center gap-6 text-sm font-medium text-gray-600">
+      <a href="#services" class="hidden md:inline hover:text-brand-600">Services</a>
+      <a href="#pricing" class="hidden md:inline hover:text-brand-600">Pricing</a>
+      <a href="#contact" class="hidden md:inline hover:text-brand-600">Contact</a>
+      <a href="{% url 'account_login' %}" class="bg-brand-600 text-white px-4 py-2 rounded-full hover:bg-brand-700 transition-colors">Sign In</a>
+    </div>
+  </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 text-white py-24 px-4">
+  <div class="max-w-3xl mx-auto text-center">
+    <p class="text-brand-200 text-sm font-semibold uppercase tracking-widest mb-4">Residential Cleaning · Lehigh County, PA</p>
+    <h1 class="text-5xl md:text-6xl font-extrabold leading-tight mb-6">Clean without<br>compromise.</h1>
+    <p class="text-brand-100 text-lg md:text-xl max-w-xl mx-auto mb-10">
+      Professional residential cleaning for Allentown and the surrounding Lehigh Valley. Reliable, insured, and built around your schedule.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="{% url 'account_login' %}" class="bg-white text-brand-700 font-semibold px-8 py-3 rounded-full hover:bg-gray-50 transition-colors shadow-lg">
+        Sign in with Google
+      </a>
+      <a href="#contact" class="border border-white/40 text-white px-8 py-3 rounded-full hover:bg-white/10 transition-colors">
+        Request a Quote
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Trust bar -->
+<div class="bg-white border-b border-gray-100">
+  <div class="max-w-5xl mx-auto px-4 py-5 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+    <div><p class="text-2xl font-bold text-brand-700">100%</p><p class="text-xs text-gray-500 mt-0.5">Satisfaction Guarantee</p></div>
+    <div><p class="text-2xl font-bold text-brand-700">Insured</p><p class="text-xs text-gray-500 mt-0.5">Fully Licensed &amp; Insured</p></div>
+    <div><p class="text-2xl font-bold text-brand-700">Eco</p><p class="text-xs text-gray-500 mt-0.5">Eco-Friendly Products</p></div>
+    <div><p class="text-2xl font-bold text-brand-700">Local</p><p class="text-xs text-gray-500 mt-0.5">Lehigh County Based</p></div>
+  </div>
+</div>
+
+<!-- Services -->
+<section id="services" class="py-20 bg-gray-50">
+  <div class="max-w-5xl mx-auto px-4">
+    <h2 class="text-3xl font-bold text-gray-900 text-center mb-3">Our Services</h2>
+    <p class="text-gray-500 text-center mb-12 max-w-xl mx-auto">From routine maintenance to deep cleans, we do it all so you don't have to.</p>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for svc in services %}
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ svc.name }}</h3>
+        <p class="text-gray-500 text-sm mb-4">{{ svc.description }}</p>
+        <p class="text-2xl font-bold text-brand-700">From ${{ svc.base_price }}</p>
+        <p class="text-xs text-gray-400 mt-1">~{{ svc.duration_hours }} hrs</p>
+      </div>
+      {% empty %}
+      <p class="text-gray-400 col-span-3 text-center">Services coming soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Pricing / Plans -->
+<section id="pricing" class="py-20 bg-white">
+  <div class="max-w-4xl mx-auto px-4">
+    <h2 class="text-3xl font-bold text-gray-900 text-center mb-3">Simple, Transparent Pricing</h2>
+    <p class="text-gray-500 text-center mb-12">No hidden fees. Pay per visit or save with a recurring plan.</p>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="border-2 border-gray-100 rounded-2xl p-6 text-center">
+        <p class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">One-Time</p>
+        <p class="text-4xl font-extrabold text-gray-900">$135<span class="text-base font-normal text-gray-400">/visit</span></p>
+        <p class="text-sm text-gray-500 mt-2">Standard Clean · 2–3 BR home</p>
+        <ul class="text-sm text-gray-600 mt-4 space-y-1 text-left">
+          <li>✓ Kitchen &amp; bathrooms</li>
+          <li>✓ Vacuuming &amp; mopping</li>
+          <li>✓ Dusting all surfaces</li>
+        </ul>
+      </div>
+      <div class="border-2 border-brand-600 rounded-2xl p-6 text-center relative">
+        <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-600 text-white text-xs font-semibold px-3 py-1 rounded-full">Most Popular</span>
+        <p class="text-xs font-semibold uppercase tracking-widest text-brand-600 mb-3">Bi-Weekly Plan</p>
+        <p class="text-4xl font-extrabold text-gray-900">$135<span class="text-base font-normal text-gray-400">/visit</span></p>
+        <p class="text-sm text-gray-500 mt-2">Every two weeks · lock in your rate</p>
+        <ul class="text-sm text-gray-600 mt-4 space-y-1 text-left">
+          <li>✓ Everything in One-Time</li>
+          <li>✓ Consistent team assignment</li>
+          <li>✓ Priority scheduling</li>
+        </ul>
+      </div>
+      <div class="border-2 border-gray-100 rounded-2xl p-6 text-center">
+        <p class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Weekly Plan</p>
+        <p class="text-4xl font-extrabold text-gray-900">$115<span class="text-base font-normal text-gray-400">/visit</span></p>
+        <p class="text-sm text-gray-500 mt-2">15% savings · best for busy households</p>
+        <ul class="text-sm text-gray-600 mt-4 space-y-1 text-left">
+          <li>✓ Everything in Bi-Weekly</li>
+          <li>✓ Maximum discount</li>
+          <li>✓ Dedicated team</li>
+        </ul>
+      </div>
+    </div>
+    <p class="text-center text-sm text-gray-400 mt-6">Deep Clean ($215) · Move-In/Out ($285) · Post-Construction ($325) also available.</p>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="py-20 bg-gray-50">
+  <div class="max-w-xl mx-auto px-4">
+    <h2 class="text-3xl font-bold text-gray-900 text-center mb-3">Get in Touch</h2>
+    <p class="text-gray-500 text-center mb-8">Questions or want a custom quote? We'll get back to you within one business day.</p>
+    <form method="post" action="{% url 'core:contact_submit' %}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-5">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}{% if field.field.required %} <span class="text-red-500">*</span>{% endif %}</label>
+        <div class="[&>*]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-gray-300 [&>input]:px-3 [&>input]:py-2 [&>input]:text-sm [&>textarea]:rounded-lg [&>textarea]:border [&>textarea]:border-gray-300 [&>textarea]:px-3 [&>textarea]:py-2 [&>textarea]:text-sm">
+          {{ field }}
+        </div>
+        {% if field.errors %}<p class="text-red-500 text-xs mt-1">{{ field.errors|join:", " }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="w-full bg-brand-600 text-white font-semibold py-3 rounded-xl hover:bg-brand-700 transition-colors">Send Message</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

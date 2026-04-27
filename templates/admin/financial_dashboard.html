@@ -1,0 +1,97 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+  .stat-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:20px; }
+  .stat-value { font-size:2rem; font-weight:800; color:#1e3a8a; }
+  .stat-label { font-size:0.75rem; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+  .status-badge { display:inline-block; padding:2px 8px; border-radius:9999px; font-size:0.75rem; font-weight:600; }
+  .badge-paid { background:#dcfce7; color:#166534; }
+  .badge-overdue { background:#fee2e2; color:#991b1b; }
+  .badge-issued { background:#dbeafe; color:#1e40af; }
+  .badge-draft { background:#f3f4f6; color:#374151; }
+  .badge-partially_paid { background:#fef9c3; color:#854d0e; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; padding:8px 12px; background:#f9fafb; font-size:0.75rem; color:#6b7280; font-weight:600; text-transform:uppercase; }
+  td { padding:10px 12px; border-bottom:1px solid #f3f4f6; font-size:0.875rem; }
+</style>
+
+<h1>Financial Dashboard</h1>
+<p style="color:#6b7280;margin-bottom:24px;">As of {{ today|date:"F j, Y" }}</p>
+
+<!-- KPI row -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;">
+  <div class="stat-card">
+    <p class="stat-label">Revenue — Month to Date</p>
+    <p class="stat-value">${{ revenue_mtd|floatformat:2 }}</p>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">Revenue — Year to Date</p>
+    <p class="stat-value">${{ revenue_ytd|floatformat:2 }}</p>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">Outstanding (Unpaid)</p>
+    <p class="stat-value" style="color:#dc2626;">${{ outstanding|floatformat:2 }}</p>
+  </div>
+</div>
+
+<!-- Invoice status breakdown -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;">
+  <div class="stat-card">
+    <p class="stat-label" style="margin-bottom:12px;">Invoice Status Breakdown</p>
+    {% for status, count in invoice_status_counts.items %}
+    <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f3f4f6;">
+      <span class="status-badge badge-{{ status }}">{{ status|title }}</span>
+      <strong>{{ count }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Overdue invoices -->
+  <div class="stat-card">
+    <p class="stat-label" style="margin-bottom:12px;">Overdue Invoices</p>
+    {% if overdue_invoices %}
+    <table>
+      <thead><tr><th>Customer</th><th>Invoice</th><th>Balance</th></tr></thead>
+      <tbody>
+      {% for inv in overdue_invoices %}
+      <tr>
+        <td>{{ inv.customer.full_name }}</td>
+        <td><a href="{% url 'admin:billing_invoice_change' inv.pk %}">{{ inv.invoice_number }}</a></td>
+        <td style="color:#dc2626;font-weight:600;">${{ inv.balance_due }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#9ca3af;font-size:0.875rem;">No overdue invoices. 🎉</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent payments -->
+<div class="stat-card">
+  <p class="stat-label" style="margin-bottom:12px;">Recent Payments</p>
+  <table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>Method</th><th>Amount</th></tr></thead>
+    <tbody>
+    {% for pmt in recent_payments %}
+    <tr>
+      <td>{{ pmt.created_at|date:"M j, Y" }}</td>
+      <td>{{ pmt.customer.full_name }}</td>
+      <td><a href="{% url 'admin:billing_invoice_change' pmt.invoice.pk %}">{{ pmt.invoice.invoice_number }}</a></td>
+      <td>{{ pmt.get_payment_method_display }}</td>
+      <td style="font-weight:600;">${{ pmt.amount }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" style="color:#9ca3af;">No payments yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div style="margin-top:16px;">
+  <a href="{% url 'admin:index' %}" style="color:#2563eb;font-size:0.875rem;">← Back to admin</a>
+</div>
+{% endblock %}

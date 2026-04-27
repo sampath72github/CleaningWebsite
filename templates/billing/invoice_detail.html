@@ -1,0 +1,107 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ invoice.invoice_number }} — {{ COMPANY_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <a href="{% url 'billing:invoice_list' %}" class="text-sm text-brand-600 hover:underline">← All invoices</a>
+
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mt-4">
+    <!-- Header -->
+    <div class="flex items-start justify-between mb-8">
+      <div>
+        <p class="text-2xl font-extrabold text-gray-900">{{ invoice.invoice_number }}</p>
+        <p class="text-gray-500 text-sm mt-1">CleanLife LLC · Allentown, PA</p>
+      </div>
+      <span class="text-sm px-3 py-1 rounded-full font-semibold
+        {% if invoice.status == 'paid' %}bg-green-100 text-green-700
+        {% elif invoice.status == 'overdue' %}bg-red-100 text-red-700
+        {% elif invoice.status == 'partially_paid' %}bg-yellow-100 text-yellow-700
+        {% elif invoice.status == 'issued' %}bg-blue-100 text-blue-700
+        {% else %}bg-gray-100 text-gray-600{% endif %}">
+        {{ invoice.get_status_display }}
+      </span>
+    </div>
+
+    <!-- Dates -->
+    <div class="grid grid-cols-3 gap-4 mb-8 text-sm">
+      <div><p class="text-gray-400">Issued</p><p class="font-medium">{{ invoice.issued_date|date:"M j, Y"|default:"—" }}</p></div>
+      <div><p class="text-gray-400">Due</p><p class="font-medium {% if invoice.status == 'overdue' %}text-red-600{% endif %}">{{ invoice.due_date|date:"M j, Y"|default:"—" }}</p></div>
+      <div><p class="text-gray-400">Paid</p><p class="font-medium">{{ invoice.paid_date|date:"M j, Y"|default:"—" }}</p></div>
+    </div>
+
+    <!-- Line items -->
+    <table class="w-full text-sm mb-6">
+      <thead>
+        <tr class="border-b border-gray-100">
+          <th class="text-left pb-2 text-gray-500 font-medium">Description</th>
+          <th class="text-right pb-2 text-gray-500 font-medium">Qty</th>
+          <th class="text-right pb-2 text-gray-500 font-medium">Unit Price</th>
+          <th class="text-right pb-2 text-gray-500 font-medium">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in line_items %}
+        <tr class="border-b border-gray-50">
+          <td class="py-2 text-gray-800">
+            {{ item.description }}
+            {% if item.item_type == 'late_fee' %}<span class="ml-1 text-xs text-red-500">late fee</span>{% endif %}
+            {% if item.item_type == 'credit' %}<span class="ml-1 text-xs text-green-500">credit</span>{% endif %}
+          </td>
+          <td class="py-2 text-right text-gray-600">{{ item.quantity }}</td>
+          <td class="py-2 text-right text-gray-600">${{ item.unit_price }}</td>
+          <td class="py-2 text-right font-medium {% if item.item_type == 'credit' %}text-green-700{% endif %}">${{ item.total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="pt-4 text-right font-semibold text-gray-700">Subtotal</td>
+          <td class="pt-4 text-right font-semibold">${{ invoice.subtotal }}</td>
+        </tr>
+        {% if invoice.late_fee_total > 0 %}
+        <tr>
+          <td colspan="3" class="text-right text-red-500 text-sm">Late Fees</td>
+          <td class="text-right text-red-500 text-sm">${{ invoice.late_fee_total }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td colspan="3" class="pt-2 text-right font-bold text-gray-900 text-base">Total</td>
+          <td class="pt-2 text-right font-bold text-gray-900 text-base">${{ invoice.total_amount }}</td>
+        </tr>
+        {% if invoice.amount_paid > 0 %}
+        <tr>
+          <td colspan="3" class="text-right text-green-600 text-sm">Amount Paid</td>
+          <td class="text-right text-green-600 text-sm">−${{ invoice.amount_paid }}</td>
+        </tr>
+        <tr>
+          <td colspan="3" class="pt-2 text-right font-bold text-gray-900">Balance Due</td>
+          <td class="pt-2 text-right font-bold text-gray-900">${{ invoice.balance_due }}</td>
+        </tr>
+        {% endif %}
+      </tfoot>
+    </table>
+
+    <!-- Payment history -->
+    {% if payments %}
+    <div class="mb-6 bg-gray-50 rounded-xl p-4">
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Payment History</p>
+      {% for pmt in payments %}
+      <div class="flex justify-between text-sm text-gray-700">
+        <span>{{ pmt.created_at|date:"M j, Y" }} · {{ pmt.get_payment_method_display }}</span>
+        <span class="font-medium">${{ pmt.amount }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- CTA -->
+    {% if invoice.balance_due > 0 and invoice.status != 'written_off' %}
+    <a href="{% url 'billing:checkout_start' invoice.pk %}"
+       class="block w-full text-center bg-brand-600 text-white font-semibold py-3 rounded-xl hover:bg-brand-700 transition-colors">
+      Pay ${{ invoice.balance_due }} with Stripe
+    </a>
+    <p class="text-center text-xs text-gray-400 mt-2">Secured by Stripe. Test card: 4242 4242 4242 4242.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

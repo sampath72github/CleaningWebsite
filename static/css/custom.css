@@ -1,0 +1,18 @@
+/* Custom styles beyond Tailwind CDN */
+[x-cloak] { display: none !important; }
+
+/* Smooth HTMX transitions */
+.htmx-settling { opacity: 0; }
+.htmx-swapping { opacity: 0; transition: opacity 0.1s ease-out; }
+
+/* Force full-width inputs/textareas in forms */
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="time"],
+input[type="tel"],
+textarea,
+select {
+  display: block;
+  width: 100%;
+}

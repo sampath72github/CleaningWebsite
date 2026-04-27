@@ -1,0 +1,76 @@
+{% extends "portal/base.html" %}
+{% block title %}My Schedule — {{ COMPANY_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">My Cleaning Schedule</h1>
+
+  <div class="mb-10">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Upcoming</h2>
+    {% if upcoming %}
+    <div class="space-y-4">
+      {% for appt in upcoming %}
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-14 text-center bg-brand-50 rounded-xl p-2">
+            <p class="text-xs font-medium text-brand-600">{{ appt.scheduled_date|date:"M" }}</p>
+            <p class="text-2xl font-extrabold text-brand-700 leading-none">{{ appt.scheduled_date|date:"j" }}</p>
+          </div>
+          <div>
+            <p class="font-semibold text-gray-900">{{ appt.service_type.name }}</p>
+            <p class="text-sm text-gray-500">{{ appt.scheduled_time|time:"g:i A" }}
+              {% if appt.assigned_team.all %}· Team: {% for m in appt.assigned_team.all %}{{ m }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+            </p>
+            <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full
+              {% if appt.status == 'scheduled' %}bg-blue-100 text-blue-700
+              {% elif appt.status == 'rescheduled' %}bg-yellow-100 text-yellow-700
+              {% else %}bg-gray-100 text-gray-600{% endif %}">
+              {{ appt.get_status_display }}
+            </span>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <a href="{% url 'scheduling:change_request_create' appt.pk %}"
+             class="text-sm border border-gray-200 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+            Request Change
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-gray-200">
+      <p class="text-gray-400">No upcoming cleanings scheduled.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if past %}
+  <div>
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Past Cleanings</h2>
+    <div class="space-y-3">
+      {% for appt in past %}
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
+        <div>
+          <p class="font-medium text-gray-800">{{ appt.service_type.name }} — {{ appt.scheduled_date|date:"M j, Y" }}</p>
+          <span class="text-xs px-2 py-0.5 rounded-full
+            {% if appt.status == 'completed' %}bg-green-100 text-green-700
+            {% elif appt.status == 'cancelled' %}bg-red-100 text-red-700
+            {% else %}bg-gray-100 text-gray-600{% endif %}">
+            {{ appt.get_status_display }}
+          </span>
+        </div>
+        {% if appt.status == 'completed' %}
+          {% if appt.feedback %}
+            <span class="text-sm text-gray-400">{{ appt.feedback.rating }}★ reviewed</span>
+          {% else %}
+            <a href="{% url 'scheduling:feedback_create' appt.pk %}" class="text-sm text-brand-600 hover:underline">Leave feedback →</a>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

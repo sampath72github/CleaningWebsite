@@ -1,0 +1,44 @@
+{% extends "portal/base.html" %}
+{% block title %}Messages — {{ COMPANY_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Messages</h1>
+    <a href="{% url 'messaging:new_thread' %}" class="bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-brand-700 transition-colors">+ New Message</a>
+  </div>
+
+  {% if threads %}
+  <div class="space-y-3">
+    {% for thread in threads %}
+    <a href="{% url 'messaging:thread_detail' thread.pk %}"
+       class="block bg-white rounded-2xl border {% if not thread.is_resolved %}border-brand-100{% else %}border-gray-100{% endif %} shadow-sm p-5 hover:shadow-md transition-shadow">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="font-semibold text-gray-900">{{ thread.subject }}</p>
+          {% with last=thread.last_message %}
+          {% if last %}
+          <p class="text-sm text-gray-500 mt-0.5 truncate max-w-xs">{{ last.body|truncatechars:80 }}</p>
+          {% endif %}
+          {% endwith %}
+        </div>
+        <div class="text-right ml-4 flex-shrink-0">
+          <p class="text-xs text-gray-400">{{ thread.updated_at|date:"M j" }}</p>
+          {% if thread.is_resolved %}
+          <span class="inline-block mt-1 text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Resolved</span>
+          {% else %}
+          <span class="inline-block mt-1 text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">Open</span>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-200">
+    <p class="text-gray-400 mb-4">No messages yet.</p>
+    <a href="{% url 'messaging:new_thread' %}" class="text-brand-600 text-sm hover:underline">Send your first message →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

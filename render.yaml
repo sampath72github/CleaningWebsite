@@ -1,0 +1,99 @@
+databases:
+  - name: cleanlife-db
+    databaseName: cleanlife
+    plan: free          # Free 90 days → $7/month Starter after
+
+services:
+  - type: web
+    name: cleanlife-web
+    env: python
+    plan: starter       # $7/month — no cold starts
+    buildCommand: |
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate
+    startCommand: gunicorn cleanlife.wsgi:application --workers 2 --timeout 60
+    healthCheckPath: /admin/login/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: cleanlife.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cleanlife-db
+          property: connectionString
+      - key: OWNER_EMAIL
+        value: coolmankavin25@gmail.com
+      - key: SITE_URL
+        value: https://cleanlife-web.onrender.com   # update after first deploy
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: STRIPE_PUBLIC_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: EMAIL_HOST
+        value: smtp.resend.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        value: resend
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "CleanLife LLC <noreply@yourdomain.com>"
+
+  - type: cron
+    name: cleanlife-daily-jobs
+    env: python
+    plan: starter
+    schedule: "0 9 * * *"    # 9 AM Eastern daily
+    buildCommand: pip install -r requirements.txt
+    startCommand: >
+      python manage.py generate_recurring_invoices &&
+      python manage.py apply_late_fees
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: cleanlife.settings.prod
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cleanlife-db
+          property: connectionString
+
+  - type: cron
+    name: cleanlife-weekly-reminders
+    env: python
+    plan: starter
+    schedule: "0 10 * * 1"   # 10 AM Eastern every Monday
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py send_payment_reminders
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: cleanlife.settings.prod
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cleanlife-db
+          property: connectionString
+      - key: OWNER_EMAIL
+        value: coolmankavin25@gmail.com
+      - key: EMAIL_HOST
+        value: smtp.resend.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        value: resend
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "CleanLife LLC <noreply@yourdomain.com>"
+      - key: SITE_URL
+        value: https://cleanlife-web.onrender.com

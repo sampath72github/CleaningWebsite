@@ -1,0 +1,74 @@
+{% extends "portal/base.html" %}
+{% block title %}Dashboard — {{ COMPANY_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-gray-900 mb-1">Welcome back, {{ customer.full_name }}.</h1>
+  <p class="text-gray-500 text-sm mb-8">Here's what's happening with your CleanLife service.</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <!-- Upcoming appointments -->
+    <div class="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-base font-semibold text-gray-700 mb-4">Upcoming Cleanings</h2>
+      {% if upcoming %}
+        <ul class="divide-y divide-gray-100">
+          {% for appt in upcoming %}
+          <li class="py-3 flex items-center justify-between">
+            <div>
+              <p class="font-medium text-gray-900">{{ appt.service_type.name }}</p>
+              <p class="text-sm text-gray-500">{{ appt.scheduled_date|date:"l, F j" }} at {{ appt.scheduled_time|time:"g:i A" }}</p>
+            </div>
+            <a href="{% url 'scheduling:change_request_create' appt.pk %}"
+               class="text-xs text-brand-600 hover:underline">Request change</a>
+          </li>
+          {% endfor %}
+        </ul>
+        <a href="{% url 'scheduling:schedule_list' %}" class="mt-4 inline-block text-sm text-brand-600 hover:underline">View full schedule →</a>
+      {% else %}
+        <p class="text-gray-400 text-sm">No upcoming appointments scheduled.</p>
+      {% endif %}
+    </div>
+
+    <!-- Quick stats -->
+    <div class="flex flex-col gap-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <p class="text-xs text-gray-500 uppercase tracking-wide font-medium">Outstanding Balance</p>
+        <p class="text-3xl font-bold text-gray-900 mt-1">
+          ${% with total=outstanding_invoices|length %}
+            {% for inv in outstanding_invoices %}{{ inv.balance_due|floatformat:2 }}{% if not forloop.last %} + {% endif %}{% endfor %}
+          {% endwith %}
+        </p>
+        <a href="{% url 'billing:invoice_list' %}" class="mt-2 inline-block text-sm text-brand-600 hover:underline">View invoices →</a>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <p class="text-xs text-gray-500 uppercase tracking-wide font-medium">Messages</p>
+        <p class="text-3xl font-bold text-gray-900 mt-1">{{ unread_count }}</p>
+        <a href="{% url 'messaging:inbox' %}" class="mt-2 inline-block text-sm text-brand-600 hover:underline">
+          {% if unread_count > 0 %}{{ unread_count }} unread →{% else %}Open inbox →{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Outstanding invoices -->
+  {% if outstanding_invoices %}
+  <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6">
+    <h2 class="text-base font-semibold text-amber-800 mb-3">Invoices Requiring Attention</h2>
+    <ul class="space-y-2">
+      {% for inv in outstanding_invoices %}
+      <li class="flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-amber-100">
+        <div>
+          <p class="font-medium text-gray-900">{{ inv.invoice_number }}</p>
+          <p class="text-sm text-gray-500">Due {{ inv.due_date|date:"F j, Y" }} · <span class="{% if inv.status == 'overdue' %}text-red-600 font-semibold{% else %}text-gray-500{% endif %}">{{ inv.get_status_display }}</span></p>
+        </div>
+        <div class="text-right">
+          <p class="font-semibold text-gray-900">${{ inv.balance_due }}</p>
+          <a href="{% url 'billing:checkout_start' inv.pk %}" class="text-xs bg-brand-600 text-white px-3 py-1 rounded-full hover:bg-brand-700 transition-colors">Pay now</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
